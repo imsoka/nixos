@@ -50,4 +50,6 @@
 
   hardware.bluetooth.enable = true;
   hardware.bluetooth.powerOnBoot = true;
+  # El adaptador USB se suspende en reposo y tira la conexión de los mandos (Pro Controller).
+  boot.extraModprobeConfig = "options btusb enable_autosuspend=0";
 }
