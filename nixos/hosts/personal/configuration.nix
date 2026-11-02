@@ -36,6 +36,9 @@
     description = "Victor Araque Casaus";
     extraGroups = [ "networkmanager" "wheel" "gamer" "docker" "gamemode" "input" "moonshine" ];
   };
+
+  #Quitar cuando Lutris deje de depender de gtk2
+  nixpkgs.config.problems.handlers."gtk+".broken = "warn";
   
   services.gnome.gnome-keyring.enable = true;
   services.gnome.gcr-ssh-agent.enable = false;
