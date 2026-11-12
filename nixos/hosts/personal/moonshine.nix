@@ -65,6 +65,13 @@ in
     user = "soka";
     uid = 1000;
 
+    # nixpkgs exporta AWS_LC_SYS_USE_SYSTEM=1 a todos los crates Rust, y
+    # aws-lc-sys 0.43 aborta si no encuentra una AWS-LC instalada. Se
+    # desactiva solo para moonshine, que compila aws-lc desde las fuentes.
+    package = moonshine.packages.${pkgs.stdenv.hostPlatform.system}.moonshine.overrideAttrs {
+      dontCargoUseSystemLibs = true;
+    };
+
     # Abre los puertos en el firewall local (LAN). No redirigirlos en el router.
     openFirewall = true;
 
