@@ -46,6 +46,12 @@
  
   services.blueman.enable = true;
   services.gvfs.enable = true;
+
+  # El botón de apagado no hace nada (pulsación corta ni larga)
+  services.logind.settings.Login = {
+    HandlePowerKey = "ignore";
+    HandlePowerKeyLongPress = "ignore";
+  };
   services.tumbler.enable = true;
 
   nixpkgs.config.permittedInsecurePackages = [
