@@ -19,5 +19,5 @@
   boot.loader.grub.useOSProber = true;
   boot.loader.grub.gfxmodeEfi = "3440x1440";
   boot.loader.grub.default = "saved";
-  boot.loader.grub.configurationLimit = 5;
+  boot.loader.grub.configurationLimit = 3;
 }
