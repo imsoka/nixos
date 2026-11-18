@@ -6,6 +6,7 @@
 {
   imports = [
     ../../locales/es.nix
+    ./ia.nix
   ];
 
   wsl = {
