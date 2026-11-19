@@ -27,7 +27,8 @@ if [ $fail -ne 0 ]; then
   exit 1
 fi
 
-# 2. Evaluación de todas las configuraciones del flake.
+# 2. Evaluación de todas las configuraciones del flake, salvo las retiradas.
+skip=" sokix-work " # hosts que ya no se usan
 # Nota: el flake evalúa el árbol de trabajo (ficheros rastreados), no exactamente el índice.
 eval_all() { # $1 = salida del flake, $2 = atributo que fuerza la evaluación completa
   local names name out
@@ -40,6 +41,7 @@ eval_all() { # $1 = salida del flake, $2 = atributo que fuerza la evaluación co
   fi
   names=$(tr -d '[]"' <<<"$names" | tr ',' ' ')
   for name in $names; do
+    [[ $skip == *" $name "* ]] && continue
     echo "pre-commit: evaluando $1.$name ..." >&2
     if ! out=$(nix eval --raw ".#$1.\"$name\".$2" 2>&1 >/dev/null); then
       err "error de EVALUACIÓN en $1.$name"
