@@ -21,6 +21,13 @@ in
       piper
       # DPS meter de AION 2; se abre a mano
       a2tools
+      # Longshot compilado desde fuentes con el devShell .#longshot del flake.
+      # Carga libvulkan con dlopen por nombre; SDL y FFmpeg van también aquí
+      # para que el GC no borre las que enlazó el build
+      (writeShellScriptBin "longshot" ''
+        export LD_LIBRARY_PATH=${lib.makeLibraryPath [ vulkan-loader sdl2-compat ffmpeg-headless ]}''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
+        exec /games/Longshot/longshot "$@"
+      '')
     ];
 
     # Macros y remapeo de teclado y ratón (GUI "Input Remapper"). Va por

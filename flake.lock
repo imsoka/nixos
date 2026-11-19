@@ -1,17 +1,35 @@
 {
   "nodes": {
+    "ferriscope": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1794615961,
+        "narHash": "sha256-JvJgK9Gh9Poq201M5cGST+W8CNuWayynBBtd6b31TXE=",
+        "owner": "hgaiser",
+        "repo": "ferriscope",
+        "rev": "8638d7c425efb42443d0c1d3c20f98f4ad8ad12f",
+        "type": "github"
+      },
+      "original": {
+        "owner": "hgaiser",
+        "ref": "v0.1.0",
+        "repo": "ferriscope",
+        "type": "github"
+      }
+    },
     "moonshine": {
       "inputs": {
+        "ferriscope": "ferriscope",
         "nixpkgs": [
           "nixpkgs"
         ]
       },
       "locked": {
-        "lastModified": 1794433063,
-        "narHash": "sha256-yFsqMRIdKVP8yvMMSW3/ChwSdJGWfZd74BHTNiV5euQ=",
+        "lastModified": 1794991202,
+        "narHash": "sha256-IjBbgYBvV8jv1ZtYzOj/EPstunnA2uMT4gBq5nUY3mc=",
         "owner": "hgaiser",
         "repo": "moonshine",
-        "rev": "7e214670e855f6faa6e01f02b849c27adb4a9161",
+        "rev": "934c5c55120470e2167aa028f373b3fdab77cbcb",
         "type": "github"
       },
       "original": {
@@ -22,11 +40,11 @@
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1794386569,
-        "narHash": "sha256-x9sADJvoVG0L6RejZB+/BB4YiGZFBZrfTlhF4uBq1tQ=",
+        "lastModified": 1794890597,
+        "narHash": "sha256-lME2lHoDHAaSHP3/okgiVoJ0icVEvsQH8LeU3We7tcc=",
         "owner": "nixos",
         "repo": "nixpkgs",
-        "rev": "d4f25a3e562008648d45bcf2d70bcc7422cad84e",
+        "rev": "04906337b6d53e8bb0eaf0470ae9f070a4d4eb55",
         "type": "github"
       },
       "original": {
