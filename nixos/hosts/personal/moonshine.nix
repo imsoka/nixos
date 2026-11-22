@@ -60,6 +60,13 @@ let
   '';
 in
 {
+  # Si arranca antes de que enp4s0 tenga IP, el mDNS no se une al grupo
+  # multicast y Moonlight no encuentra el PC en la LAN
+  systemd.services.moonshine = {
+    wants = [ "network-online.target" ];
+    after = [ "network-online.target" ];
+  };
+
   services.moonshine = {
     enable = true;
     user = "soka";
