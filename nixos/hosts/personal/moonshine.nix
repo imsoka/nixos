@@ -58,6 +58,15 @@ let
       -annotate +0+300 'Steam · Epic · GOG · Amazon' \
       $out
   '';
+
+  # Escritorio completo: niri anidado en el compositor de Moonshine (como
+  # cliente Wayland, así toma la resolución del stream) con la misma
+  # config.kdl, que arranca Noctalia. Sin login, el gestor systemd de usuario
+  # no tiene ~/.nix-profile en el PATH y niri no encontraría noctalia.
+  noctaliaDesktop = pkgs.writeShellScript "noctalia-desktop" ''
+    export PATH=/home/soka/.nix-profile/bin:$PATH
+    exec /run/current-system/sw/bin/niri
+  '';
 in
 {
   # Si arranca antes de que enp4s0 tenga IP, el mDNS no se une al grupo
@@ -97,6 +106,10 @@ in
             [ "${closeDesktopSteam}" ]
             [ "${closeDesktopHeroic}" ]
           ];
+        }
+        {
+          title = "Escritorio";
+          command = [ "${noctaliaDesktop}" ];
         }
       ];
     };
