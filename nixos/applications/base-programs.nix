@@ -33,7 +33,6 @@
       tmux
       anki
       mpv
-      claude-code
     ];
 
     # CJK: las Noto CJK por defecto son variables (.ttc VF) y Brave/Chromium a

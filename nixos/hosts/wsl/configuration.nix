@@ -66,7 +66,6 @@
 
   environment.systemPackages = with pkgs; [
     home-manager
-    claude-code
     wget
     curl
   ];
