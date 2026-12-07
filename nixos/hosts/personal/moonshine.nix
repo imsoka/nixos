@@ -83,10 +83,47 @@ let
   # no tiene ~/.nix-profile en el PATH y niri no encontraría noctalia.
   # Tampoco SSH_AUTH_SOCK (startAgent lo exporta en el shell de login), y sin
   # él KeePassXC no puede añadir claves al agente.
+  #
+  # Moonshine lanza las apps en el gestor systemd del usuario, fuera de toda
+  # sesión de logind: polkit no acepta ahí el agente de Noctalia y pkexec no
+  # tiene a quién pedir la contraseña. machinectl shell abre una sesión real
+  # (PAM login + pam_systemd); polkit la usa como sesión "display" de soka
+  # para los procesos sin sesión, así que el agente y pkexec coinciden.
+  # El entorno de Moonshine (WAYLAND_DISPLAY, PULSE_SERVER…) pasa por fichero.
   noctaliaDesktop = pkgs.writeShellScript "noctalia-desktop" ''
+    env=$XDG_RUNTIME_DIR/moonshine-desktop.env
+    unset INVOCATION_ID SYSTEMD_EXEC_PID MANAGERPID MANAGERPIDFDID \
+      MEMORY_PRESSURE_WATCH MEMORY_PRESSURE_WRITE
+    export -p > "$env"
+    # La app tiene stdin en /dev/null y, con el EOF, machinectl cerraría la sesión
+    exec /run/current-system/sw/bin/machinectl shell -q soka@.host \
+      ${desktopSession} "$env" < <(exec sleep infinity)
+  '';
+  desktopSession = pkgs.writeShellScript "moonshine-desktop-session" ''
+    sid=$XDG_SESSION_ID
+    . "$1"
+    export XDG_SESSION_ID=$sid XDG_SESSION_TYPE=wayland
     export PATH=/home/soka/.nix-profile/bin:$PATH
     export SSH_AUTH_SOCK=$XDG_RUNTIME_DIR/ssh-agent
-    exec /run/current-system/sw/bin/niri
+    exec /run/current-system/sw/bin/niri -- ${unlockKeyring}
+  '';
+
+  # Sin login, PAM no desbloquea el llavero y las apps (Claude Desktop) no
+  # pueden guardar su sesión. Lo pide al entrar: el diálogo de gcr-prompter
+  # sale en el stream porque se le pasa el WAYLAND_DISPLAY del niri anidado.
+  unlockKeyringPy = pkgs.writeText "unlock-keyring.py" ''
+    import gi
+    gi.require_version("Secret", "1")
+    from gi.repository import Secret
+    service = Secret.Service.get_sync(Secret.ServiceFlags.LOAD_COLLECTIONS, None)
+    locked = [c for c in service.get_collections() if c.get_locked()]
+    if locked:
+        service.unlock_sync(locked, None)
+  '';
+  unlockKeyring = pkgs.writeShellScript "unlock-keyring" ''
+    ${pkgs.dbus}/bin/dbus-update-activation-environment --systemd WAYLAND_DISPLAY
+    GI_TYPELIB_PATH=${pkgs.libsecret}/lib/girepository-1.0 \
+      exec ${pkgs.python3.withPackages (p: [ p.pygobject3 ])}/bin/python3 ${unlockKeyringPy}
   '';
 in
 {
@@ -106,6 +143,14 @@ in
             "org.freedesktop.login1.reboot",
             "org.freedesktop.login1.suspend"
           ].indexOf(action.id) >= 0) {
+        return polkit.Result.YES;
+      }
+      // La sesión de logind del Escritorio (ver noctaliaDesktop): solo como
+      // soka y solo ese script, así que no da más permisos de los que tiene.
+      if (subject.user == "soka" &&
+          action.id == "org.freedesktop.machine1.host-shell" &&
+          action.lookup("user") == "soka" &&
+          action.lookup("program") == "${desktopSession}") {
         return polkit.Result.YES;
       }
     });
