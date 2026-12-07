@@ -21,12 +21,13 @@ in
       piper
       # DPS meter de AION 2; se abre a mano
       a2tools
-      # Longshot compilado desde fuentes con el devShell .#longshot del flake.
-      # Carga libvulkan con dlopen por nombre; SDL y FFmpeg van también aquí
-      # para que el GC no borre las que enlazó el build
+      # Longshot 4.x: /games/Longshot es su carpeta de versión (el builder oficial
+      # como `Longshot`, builds/ y profile/ con las partidas). Solo el builder
+      # arranca el juego, y sus binarios esperan un Linux FHS: va con steam-run.
+      # Actualizar: copiar el builder nuevo sobre /games/Longshot/Longshot y abrirlo.
       (writeShellScriptBin "longshot" ''
-        export LD_LIBRARY_PATH=${lib.makeLibraryPath [ vulkan-loader sdl2-compat ffmpeg-headless ]}''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
-        exec /games/Longshot/longshot "$@"
+        export LONGSHOT_CACHE=/games/longshot-builder/cache
+        exec ${steam-run}/bin/steam-run /games/Longshot/Longshot "$@"
       '')
     ];
 

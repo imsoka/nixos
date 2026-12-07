@@ -28,35 +28,6 @@
 
   in
   {
-
-  # Entorno para compilar Longshot (https://git.magicbean.dev/MagicBeanDev/Longshot)
-  # desde sus fuentes: `nix develop ~/.config/nixos#longshot`, y dentro
-  # `python -I nx2/make_game.py --nup <juego.nup> --out ~/Games/Longshot`.
-  # No es una derivación porque la compilación parte de la copia del juego del usuario.
-  devShells.${system}.longshot =
-    let
-      llvm = pkgs.llvmPackages_23;
-      # clang con lld envuelto: el build enlaza con -fuse-ld=lld y necesita el
-      # dynamic linker y los rpath de Nix
-      stdenv = pkgs.overrideCC llvm.stdenv (llvm.clang.override { bintools = llvm.bintools; });
-    in
-    (pkgs.mkShell.override { inherit stdenv; }) {
-      packages = with pkgs; [
-        pkg-config
-        ffmpeg-headless
-        sdl2-compat
-        vulkan-loader
-        # shortcut: faltan astc-encoder-py y texture2ddecoder en nixpkgs; sin
-        # ellos el juego usa los iconos de botones de Switch
-        (python3.withPackages (p: with p; [
-          lz4 numpy capstone unicorn zstandard fonttools pillow archspec
-        ]))
-      ];
-      LONGSHOT_VULKAN_HEADERS = "${pkgs.vulkan-headers}/include";
-      LONGSHOT_SPIRV_HEADERS = "${pkgs.spirv-headers}/include";
-      LONGSHOT_VMA_HEADERS = "${pkgs.vulkan-memory-allocator}/include";
-    };
-
   nixosConfigurations = {
     sokix = nixpkgs.lib.nixosSystem {
       specialArgs = { inherit system moonshine; };
