@@ -59,12 +59,33 @@ let
       $out
   '';
 
+  # Carátula del Escritorio: logo y fondo oficiales de Noctalia
+  escritorioBoxart = pkgs.runCommand "escritorio-boxart.png" {
+    nativeBuildInputs = [ pkgs.imagemagick pkgs.librsvg ];
+  } ''
+    assets=${pkgs.noctalia}/share/noctalia/assets
+    fonts=${pkgs.dejavu_fonts}/share/fonts/truetype
+    rsvg-convert -w 340 -h 340 $assets/noctalia.svg -o logo.png
+    magick $assets/noctalia-wallpaper.png -crop 1240x1860+2600+150 +repage \
+      -resize 600x900 \
+      logo.png -gravity center -geometry +0-110 -composite \
+      -font $fonts/DejaVuSans-Bold.ttf -fill '#fff59b' -pointsize 80 \
+      -annotate +0+170 'Escritorio' \
+      -fill '#fff59b' -draw 'rectangle 250,698 350,702' \
+      -font $fonts/DejaVuSans.ttf -fill '#a9aefe' -pointsize 30 \
+      -annotate +0+300 'niri · Noctalia' \
+      $out
+  '';
+
   # Escritorio completo: niri anidado en el compositor de Moonshine (como
   # cliente Wayland, así toma la resolución del stream) con la misma
   # config.kdl, que arranca Noctalia. Sin login, el gestor systemd de usuario
   # no tiene ~/.nix-profile en el PATH y niri no encontraría noctalia.
+  # Tampoco SSH_AUTH_SOCK (startAgent lo exporta en el shell de login), y sin
+  # él KeePassXC no puede añadir claves al agente.
   noctaliaDesktop = pkgs.writeShellScript "noctalia-desktop" ''
     export PATH=/home/soka/.nix-profile/bin:$PATH
+    export SSH_AUTH_SOCK=$XDG_RUNTIME_DIR/ssh-agent
     exec /run/current-system/sw/bin/niri
   '';
 in
@@ -75,6 +96,20 @@ in
     wants = [ "network-online.target" ];
     after = [ "network-online.target" ];
   };
+
+  # Sin login, Pegasus corre en la sesión de linger, que logind no da por
+  # activa: polkit pediría contraseña para apagar y Pegasus no puede darla.
+  security.polkit.extraConfig = ''
+    polkit.addRule(function(action, subject) {
+      if (subject.user == "soka" && [
+            "org.freedesktop.login1.power-off",
+            "org.freedesktop.login1.reboot",
+            "org.freedesktop.login1.suspend"
+          ].indexOf(action.id) >= 0) {
+        return polkit.Result.YES;
+      }
+    });
+  '';
 
   services.moonshine = {
     enable = true;
@@ -109,6 +144,7 @@ in
         }
         {
           title = "Escritorio";
+          boxart = "${escritorioBoxart}";
           command = [ "${noctaliaDesktop}" ];
         }
       ];
