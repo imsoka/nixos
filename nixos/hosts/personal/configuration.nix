@@ -30,6 +30,10 @@
 
   programs.ssh.startAgent = true;
 
+  # Claude Desktop descarga su propio binario de Claude Code (no es de Nix);
+  # nix-ld le da el cargador dinámico en /lib64.
+  programs.nix-ld.enable = true;
+
   # Define a user account. Don't forget to set a password with ‘passwd’.
   users.users.soka = {
     isNormalUser = true;
