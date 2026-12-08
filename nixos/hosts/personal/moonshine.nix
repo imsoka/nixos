@@ -102,11 +102,31 @@ let
     exec /run/current-system/sw/bin/machinectl shell -q soka@.host \
       ${desktopSession} "$env" < <(exec sleep infinity)
   '';
+  # El plugin mpvpaper de Noctalia mata y relanza mpvpaper con pkill -f, que
+  # alcanza también al del PC: las dos Noctalia se reiniciaban el vídeo la una
+  # a la otra. La del stream ve un ~/.local/state propio (enlaces al real) con
+  # noctalia/mpvpaper vacío: sin asignaciones no toca mpvpaper y deja el
+  # fondo estático que ya tiene en settings.toml.
+  # shortcut: lo que las apps creen en la raíz de ese XDG_STATE_HOME se pierde
+  # al cerrar el stream; cambiarlo si el plugin aprende a aislar sesiones.
+  streamNoctalia = pkgs.writeShellScriptBin "noctalia" ''
+    export XDG_STATE_HOME=$XDG_RUNTIME_DIR/moonshine-state
+    exec /home/soka/.nix-profile/bin/noctalia "$@"
+  '';
   desktopSession = pkgs.writeShellScript "moonshine-desktop-session" ''
     sid=$XDG_SESSION_ID
     . "$1"
     export XDG_SESSION_ID=$sid XDG_SESSION_TYPE=wayland
-    export PATH=/home/soka/.nix-profile/bin:$PATH
+    state=$XDG_RUNTIME_DIR/moonshine-state
+    rm -rf "$state"
+    mkdir -p "$state/noctalia/mpvpaper"
+    for f in "$HOME"/.local/state/* "$HOME"/.local/state/.[!.]*; do
+      [ -e "$f" ] && [ "''${f##*/}" != noctalia ] && ln -s "$f" "$state/"
+    done
+    for f in "$HOME"/.local/state/noctalia/*; do
+      [ "''${f##*/}" != mpvpaper ] && ln -s "$f" "$state/noctalia/"
+    done
+    export PATH=${streamNoctalia}/bin:/home/soka/.nix-profile/bin:$PATH
     export SSH_AUTH_SOCK=$XDG_RUNTIME_DIR/ssh-agent
     exec /run/current-system/sw/bin/niri -- ${unlockKeyring}
   '';
