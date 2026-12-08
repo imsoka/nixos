@@ -90,11 +90,14 @@ let
   # (PAM login + pam_systemd); polkit la usa como sesión "display" de soka
   # para los procesos sin sesión, así que el agente y pkexec coinciden.
   # El entorno de Moonshine (WAYLAND_DISPLAY, PULSE_SERVER…) pasa por fichero.
+  # En ~/.cache y no en $XDG_RUNTIME_DIR: desde moonshine 0.22 el sandbox
+  # monta un tmpfs privado ahí, y machinectl (en el host) no vería el fichero.
   noctaliaDesktop = pkgs.writeShellScript "noctalia-desktop" ''
-    env=$XDG_RUNTIME_DIR/moonshine-desktop.env
+    env=$HOME/.cache/moonshine-desktop.env
     unset INVOCATION_ID SYSTEMD_EXEC_PID MANAGERPID MANAGERPIDFDID \
       MEMORY_PRESSURE_WATCH MEMORY_PRESSURE_WRITE
-    export -p > "$env"
+    mkdir -p "$HOME/.cache"
+    (umask 077; export -p > "$env")
     # La app tiene stdin en /dev/null y, con el EOF, machinectl cerraría la sesión
     exec /run/current-system/sw/bin/machinectl shell -q soka@.host \
       ${desktopSession} "$env" < <(exec sleep infinity)
