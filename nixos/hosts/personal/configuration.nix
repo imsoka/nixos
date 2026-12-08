@@ -38,7 +38,7 @@
   users.users.soka = {
     isNormalUser = true;
     description = "Victor Araque Casaus";
-    extraGroups = [ "networkmanager" "wheel" "gamer" "docker" "gamemode" "input" "moonshine" ];
+    extraGroups = [ "networkmanager" "wheel" "gamer" "docker" "gamemode" "input" "uinput" "moonshine" ];
   };
 
   #Quitar cuando Lutris deje de depender de gtk2
