@@ -16,7 +16,20 @@ in
       # Lanzador a pantalla completa para mando
       pegasus-frontend
       mangohud
-      discord
+      # shortcut: el bootstrap de 1.0.171 ya no busca los módulos en
+      # ~/.config/discord/<versión>/modules ("Cannot find module
+      # 'discord_desktop_core'"); se le indican en build_info.json como hace
+      # nixpkgs master. Quitar el override al actualizar nixpkgs con ese arreglo.
+      (discord.override {
+        unwrappedDiscord = discord.unwrappedDiscord.overrideAttrs (old: {
+          postInstall = (old.postInstall or "") + ''
+            app=$out/opt/Discord
+            ${jq}/bin/jq --arg root "$app/modules" '. + { disableUpdater: true, localModulesRoot: $root }' \
+              "$app/resources/build_info.json" > build_info.json
+            install -m444 build_info.json "$app/resources/build_info.json"
+          '';
+        });
+      })
       # DPI y botones del ratón (G305) en su memoria interna, vía ratbagd
       piper
       # DPS meter de AION 2; se abre a mano
